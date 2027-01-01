@@ -229,7 +229,7 @@ function speakTour(){
  stopTourSpeech(false);
  if(!tourVoice||!speechAvailable()||active!=="tour"){musicMixer.setDucked(false);tourVoiceUI();return}
  musicMixer.setDucked(true);
- const clip=new Audio("/guide/"+(lang==="en"?"en-chat":"zh-chat")+"-"+(tourIndex+1)+".mp3");
+ const clip=new Audio("/guide/"+(lang==="en"?"en-chat-loud":"zh-chat")+"-"+(tourIndex+1)+".mp3");
  clip.preload="auto";clip.volume=.92;clip.playbackRate=1;clip.preservesPitch=true;tourAudio=clip;
  const failed=()=>{if(tourAudio!==clip)return;tourVoice=false;stopTourSpeech();tourVoiceUI();const status=$("#tourVoiceStatus");if(status)status.textContent=lang==="en"?"Voice could not play. Tap Listen to try again.":"语音暂时无法播放，请再点一次。"};
  clip.onplaying=()=>{if(tourAudio!==clip)return;tourTalking=true;musicMixer.setDucked(true);tourVoiceUI()};
