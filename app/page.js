@@ -13,7 +13,7 @@ export default function Home(){
 <div className="bottom"><div className="small-panel"><div className="symbol">🪪</div><div><strong>我的好运身份证</strong><span id="idStatus">合成小羊后即可生成</span></div><button className="pill" data-open="card">查看</button></div><div className="small-panel"><div className="symbol">🏆</div><div><strong>隐藏成就</strong><span id="achievementStatus">每次实验都可能有惊喜</span></div><button className="pill" data-open="achievements">收集</button></div></div>
 <div className="footer-share"><button className="pill" id="shareGame">↗ 分享给朋友</button></div><footer className="footer">新春限定 · 祝你所愿皆如愿　✺　纯娱乐，不代表真实运势</footer></main>
 <div className="overlay" id="overlay" aria-hidden="true"><section className="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="dialog"><button className="close" aria-label="关闭" id="close">×</button><div id="modalBody"></div></section></div>
-<audio id="bgMusic" src="new-year.mp3" preload="none" loop={true}></audio>
+<audio id="bgMusic" src="/new-year.mp3" preload="none" loop={true}></audio>
 <GameClient />
 </>);
 }
