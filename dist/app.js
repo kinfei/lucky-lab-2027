@@ -1,7 +1,7 @@
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], pick=a=>a[Math.floor(Math.random()*a.length)];
 const ink="#76503a",red="#b43d3b",gold="#e6b65c",white="#fff6df",green="#849b77";
-function art(canvas,type="hero",variant=0){
+function art(canvas,type="hero",variant=0,pose=null){
  const c=canvas.getContext("2d"),w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);c.save();c.scale(w/320,h/220);c.lineCap="round";c.lineJoin="round";
  const path=(pts,fill,stroke=ink,lw=1.7)=>{c.beginPath();c.moveTo(...pts[0]);pts.slice(1).forEach(p=>c.lineTo(...p));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}};
  const oval=(x,y,rx,ry,f,s=ink,lw=1.7)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw;c.stroke()}};
@@ -9,20 +9,24 @@ function art(canvas,type="hero",variant=0){
  const round=(x,y,ww,hh,r,f,s=ink)=>{c.beginPath();c.roundRect(x,y,ww,hh,r);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=1.7;c.stroke()}};
  const spark=(x,y,r=7,col=gold)=>{path([[x,y-r],[x+r*.23,y-r*.23],[x+r,y],[x+r*.23,y+r*.23],[x,y+r],[x-r*.23,y+r*.23],[x-r,y],[x-r*.23,y-r*.23]],col,null)};
  const text=(str,x,y,size,col=ink)=>{c.font="bold "+size+"px serif";c.fillStyle=col;c.textAlign="center";c.fillText(str,x,y)};
- const sheep=(x,y,scale=1,scarf=red)=>{c.save();c.translate(x,y);c.scale(scale,scale);
- oval(0,72,56,9,"#a9793a24",null);oval(-25,59,8,14,"#b98968");oval(25,59,8,14,"#b98968");
+ const sheep=(x,y,scale=1,scarf=red,p=null)=>{c.save();c.translate(x,y);c.scale(scale,scale);
+ oval(0,72,56-(p?.lift||0)*.65,9-(p?.lift||0)*.12,"#a9793a24",null);
+ c.translate(p?.sway||0,-(p?.lift||0));c.rotate(p?.tilt||0);c.scale(p?.wide||1,p?.tall||1);
+ oval(-25,59,8,14,"#b98968");oval(25,59,8,14,"#b98968");
  // wool outline drawn as a continuous scalloped silhouette
  c.beginPath();c.moveTo(-49,32);c.bezierCurveTo(-67,18,-55,4,-47,2);c.bezierCurveTo(-58,-15,-44,-29,-31,-28);c.bezierCurveTo(-36,-46,-18,-54,-5,-45);c.bezierCurveTo(7,-60,28,-48,29,-35);c.bezierCurveTo(45,-41,59,-25,51,-11);c.bezierCurveTo(66,0,61,16,53,23);c.bezierCurveTo(68,42,52,57,37,55);c.bezierCurveTo(33,70,12,70,5,59);c.bezierCurveTo(-10,73,-30,63,-33,54);c.bezierCurveTo(-48,58,-60,46,-49,32);c.closePath();c.fillStyle=white;c.fill();c.strokeStyle=ink;c.lineWidth=2;c.stroke();
- oval(-43,-18,18,10,"#dcae81");oval(43,-18,18,10,"#dcae81");oval(-30,-42,15,14,"#bd8a59");oval(30,-42,15,14,"#bd8a59");
+ for(const k of [-1,1]){c.save();c.translate(k*43,-18);c.rotate(k*(p?.ear||0));oval(0,0,18,10,"#dcae81");c.restore()}oval(-30,-42,15,14,"#bd8a59");oval(30,-42,15,14,"#bd8a59");
  c.strokeStyle=ink;c.lineWidth=1.6;for(const k of [-1,1]){c.beginPath();c.arc(k*30,-42,8,.1,Math.PI*1.8);c.stroke()}
- oval(0,-9,34,32,"#efd2a5");oval(-11,-9,2.6,4,ink,null);oval(11,-9,2.6,4,ink,null);oval(-21,0,6,3,"#df967e",null);oval(21,0,6,3,"#df967e",null);path([[-3,-1],[3,-1],[0,3]],ink,null);c.beginPath();c.arc(0,5,6,0,Math.PI);c.strokeStyle=ink;c.stroke();
- round(-34,15,68,14,6,scarf);path([[16,26],[32,26],[40,54],[24,48],[16,56]],scarf);line([[-23,19],[-23,25]],"#f4db92");line([[27,35],[32,48]],"#f4db92");
- oval(-46,30,9,12,white);oval(46,30,9,12,white);c.restore()};
+ oval(0,-9,34,32,"#efd2a5");
+ if(p?.smile){for(const k of [-1,1]){c.beginPath();c.arc(k*11,-7,5,Math.PI,2*Math.PI);c.strokeStyle=ink;c.lineWidth=1.8;c.stroke()}}
+ else{oval(-11,-9,2.6,4,ink,null);oval(11,-9,2.6,4,ink,null)}oval(-21,0,p?.smile?8:6,p?.smile?4:3,"#df967e",null);oval(21,0,p?.smile?8:6,p?.smile?4:3,"#df967e",null);path([[-3,-1],[3,-1],[0,3]],ink,null);c.beginPath();c.arc(0,5,p?.smile?9:6,0,Math.PI);if(p?.smile){c.fillStyle="#92594a";c.fill()}c.strokeStyle=ink;c.stroke();
+ round(-34,15,68,14,6,scarf);c.save();c.translate(24,26);c.rotate(p?.scarf||0);path([[-8,0],[8,0],[16,28],[0,22],[-8,30]],scarf);line([[3,9],[8,22]],"#f4db92");c.restore();line([[-23,19],[-23,25]],"#f4db92");
+ oval(-46,30,9,12,white);c.save();c.translate(45,29);c.rotate(-(p?.wave||0));oval(0,0,9,12,white);c.restore();c.restore()};
  if(type==="hero"){ // vintage laboratory counter
  c.strokeStyle="#d2b985";c.lineWidth=1;c.beginPath();c.arc(160,111,97,Math.PI,0);c.stroke();c.beginPath();c.arc(160,111,104,Math.PI,0);c.stroke();
  for(let i=0;i<3;i++){let x=25+i*27;line([[x,0],[x,20]],"#bd9761");oval(x,29,9,13,red);line([[x-5,21],[x-5,38]],"#e6b65c");line([[x,42],[x,49]],gold);line([[x-3,49],[x+3,49]],gold)}
  oval(160,184,113,14,"#b27f3d23",null);round(44,165,233,16,4,"#d4a36a");round(55,180,211,18,4,"#a96a4c");
- sheep(155,98,1.05);
+ sheep(155,98,1.05,red,pose);
  round(68,115,12,23,2,"#fcf4df");path([[68,131],[80,131],[94,155],[54,155]],green);line([[63,144],[84,144]],"#c4d1a4");oval(68,149,2,2,white,null);
  round(235,110,10,25,2,white);path([[235,130],[245,130],[260,157],[220,157]],"#d98e71");oval(241,145,4,4,"#f9d890",null);oval(251,150,2,2,white,null);spark(103,42,9);spark(217,60,10);spark(67,81,5);spark(255,89,6);text("福",155,193,10,"#fff2d2");
  }else if(type==="mix"){sheep(160,98,.76);round(62,133,196,32,6,"#c49b6c");round(70,128,180,9,3,"#e5ba80");round(97,71,13,23,2,white);path([[97,87],[110,87],[122,119],[85,119]],green);oval(104,104,3,4,white,null);round(220,68,11,25,2,white);path([[220,89],[231,89],[247,121],[206,121]],"#d87960");spark(129,45,10);spark(194,35,6);spark(240,64,9);spark(77,55,7);text("好运",160,153,14,"#fff8e1");
@@ -58,8 +62,25 @@ const body=$("#modalBody");function content(html){body.innerHTML=html;body.query
 function artTag(type,variant=0){return '<canvas class="modal-art" data-art="'+type+'" data-variant="'+variant+'" width="320" height="220" aria-hidden="true"></canvas>'}
 function randomWishes(){const a=[...Array(goals.length).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,3)}
 const petLines=["咩～ 好运加一！","今天也要开心呀！","摸摸头，烦恼走！","再抱一下！","你超棒的！","新春快乐！"];
-let petTimer;
-$("#petSheep").onclick=()=>{state.pets++;unlock();$("#petSpeech").textContent=pick(petLines);localize();const b=$("#petSheep");b.classList.remove("pet-bounce");void b.offsetWidth;b.classList.add("pet-bounce");clearTimeout(petTimer);petTimer=setTimeout(()=>b.classList.remove("pet-bounce"),550);const h=document.createElement("span");h.className="floating-heart";h.textContent=pick(["♡","♥","✦"]);h.style.left=(20+Math.random()*65)+"%";h.style.top="55%";b.append(h);setTimeout(()=>h.remove(),950)};
+let petFrame=0;
+function sheepPose(t){
+ const p=Math.max(0,Math.min(1,t)),hop=Math.sin(Math.PI*p),wiggle=Math.sin(p*Math.PI*5),settle=Math.sin(p*Math.PI*2);
+ return {lift:22*hop*(.85+.15*Math.cos(p*Math.PI*4)),sway:5*wiggle*hop,tilt:.12*wiggle*hop,wide:1-.065*hop+.08*Math.max(0,-settle)*hop,tall:1+.065*hop-.08*Math.max(0,-settle)*hop,ear:.37*Math.sin(p*Math.PI*7)*hop,scarf:.22*Math.sin(p*Math.PI*5)*hop,wave:.95*hop,smile:p<.95};
+}
+function animatePet(){
+ const canvas=$("#heroCanvas");cancelAnimationFrame(petFrame);
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){art(canvas,"hero",0,{smile:true});return}
+ let start=null;
+ const frame=now=>{if(start===null)start=now;const progress=Math.min((now-start)/950,1);art(canvas,"hero",0,progress===1?null:sheepPose(progress));if(progress<1)petFrame=requestAnimationFrame(frame);else petFrame=0};
+ petFrame=requestAnimationFrame(frame)
+}
+$("#petSheep").onclick=()=>{
+ state.pets++;unlock();$("#petSpeech").textContent=pick(petLines);localize();animatePet();
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const b=$("#petSheep");b.querySelectorAll(".floating-heart").forEach(e=>e.remove());
+ for(let i=0;i<5;i++){const h=document.createElement("span");h.className="floating-heart";h.setAttribute("aria-hidden","true");h.textContent=pick(["♡","♥","✦"]);h.style.left=(34+Math.random()*32)+"%";h.style.top=(36+Math.random()*16)+"%";h.style.setProperty("--heart-drift",(-45+i*23)+"px");h.style.animationDelay=(i*.055)+"s";b.append(h);setTimeout(()=>h.remove(),1450)}
+};
+
 function bubbleLab(){let popped=0;let prizes=blessings.slice();for(let i=prizes.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[prizes[i],prizes[j]]=[prizes[j],prizes[i]]}
 content('<h2 id="modalTitle">戳戳好运</h2><p>没有倒计时，随便戳！每个泡泡都藏着好运。</p><div class="bubble-grid">'+Array.from({length:6},(_,i)=>'<button class="bubble" data-bubble="'+i+'" aria-label="戳好运泡泡 '+(i+1)+'">✦</button>').join("")+'</div><div class="bubble-meter"><span id="bubbleProgress"></span></div><div class="bubble-message" id="bubbleMessage" role="status">戳一个泡泡吧！</div><button class="primary full" id="bubbleAgain" hidden>再玩一轮</button>');
 $$("[data-bubble]").forEach(btn=>btn.onclick=()=>{if(btn.disabled)return;btn.disabled=true;btn.classList.add("popped");btn.textContent=pick(["🌸","🍀","🧧","⭐","💗","🐑"]);popped++;state.bubblePops++;$("#bubbleProgress").style.width=(popped/6*100)+"%";$("#bubbleMessage").textContent=prizes[popped-1];localize();if(popped===6){state.bubbleRounds++;unlock();celebrate();$("#bubbleAgain").hidden=false;toast("六份好运，都到手啦！")}else save()});$("#bubbleAgain").onclick=bubbleLab}
