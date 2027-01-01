@@ -99,3 +99,11 @@ html[lang="en"] .hero h1{font-size:clamp(40px,5.3vw,64px);letter-spacing:-.05em}
 .story-help[hidden]{display:none}
 .story-help p{font-size:14px;margin:0 0 9px;line-height:1.5}
 .story-help .pill{font-size:14px}
+
+/* Keep the share action clear of the footer divider and its button shadow. */
+.footer-share{display:flex;justify-content:center;align-items:center;margin:24px 0 22px}
+.footer-share .pill{display:inline-flex;justify-content:center;align-items:center;min-height:40px;padding:8px 16px;line-height:1.35}
+.footer{padding-top:18px}
+@media(max-width:700px){.footer-share{margin:20px 0 18px}.footer{padding-top:16px}}
+/* Interaction feedback must not move a single card off the shared grid baseline. */
+@media(hover:hover) and (pointer:fine){.station:hover{transform:none;box-shadow:0 6px 0 #bd886e}.station:hover .go{filter:brightness(.97)}}
