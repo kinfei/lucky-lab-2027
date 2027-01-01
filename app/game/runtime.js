@@ -125,7 +125,7 @@ function artTag(type,variant=0){return '<canvas class="modal-art" data-art="'+ty
 function randomWishes(){const a=[...Array(goals.length).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,3)}
 const petLines=["咩～ 好运加一！","今天也要开心呀！","摸摸头，烦恼走！","再抱一下！","你超棒的！","新春快乐！"];
 let petFrame=0;
-const petSound=typeof Audio==="function"?new Audio("/sfx/sheep-hop.mp3"):null;
+const petSound=typeof Audio==="function"?new Audio("/sfx/sheep-baa.mp3"):null;
 if(petSound)petSound.preload="auto";
 function playPetSound(){
  if(!petSound)return;
