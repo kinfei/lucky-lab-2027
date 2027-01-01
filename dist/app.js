@@ -9,7 +9,20 @@ function art(canvas,type="hero",variant=0,pose=null){
  const round=(x,y,ww,hh,r,f,s=ink)=>{c.beginPath();c.roundRect(x,y,ww,hh,r);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=1.7;c.stroke()}};
  const spark=(x,y,r=7,col=gold)=>{path([[x,y-r],[x+r*.23,y-r*.23],[x+r,y],[x+r*.23,y+r*.23],[x,y+r],[x-r*.23,y+r*.23],[x-r,y],[x-r*.23,y-r*.23]],col,null)};
  const text=(str,x,y,size,col=ink)=>{c.font="bold "+size+"px serif";c.fillStyle=col;c.textAlign="center";c.fillText(str,x,y)};
- const sheep=(x,y,scale=1,scarf=red,p=null)=>{c.save();c.translate(x,y);c.scale(scale,scale);
+ // Flask is anchored to the hoof's coordinate system, so it moves with the sheep.
+ const heldFlask=(side,p)=>{c.save();c.translate(side*12,-4);c.rotate(side*(.16+(p?.wave||0)*.12));
+  const outline=[[-5,-20],[5,-20],[5,-3],[19,20],[-19,20],[-5,-3]];
+  path(outline,"#fff5df");
+  c.save();c.beginPath();c.moveTo(...outline[0]);outline.slice(1).forEach(pt=>c.lineTo(...pt));c.closePath();c.clip();
+  const slosh=(p?.sway||0)*.38+(p?.tilt||0)*15;
+  path([[-24,4-slosh],[24,4+slosh],[24,25],[-24,25]],side<0?green:"#d98e71",null);
+  line([[-23,4-slosh],[23,4+slosh]],side<0?"#c4d1a4":"#f9d890",1.6);
+  oval(-5,12,2.3,2.3,"#fff6df",null);oval(6,16,3.1,3.1,side<0?"#d6e5b9":"#f9d890",null);
+  c.restore();path(outline,null,ink,1.8);
+  round(-6,-22,12,5,1.5,"#fcf4df");line([[-2,-15],[-2,-6]],"#ffffff",1.3);
+  c.restore()
+ };
+ const sheep=(x,y,scale=1,scarf=red,p=null,holding=false)=>{c.save();c.translate(x,y);c.scale(scale,scale);
  oval(0,72,56-(p?.lift||0)*.65,9-(p?.lift||0)*.12,"#a9793a24",null);
  c.translate(p?.sway||0,-(p?.lift||0));c.rotate(p?.tilt||0);c.scale(p?.wide||1,p?.tall||1);
  oval(-25,59,8,14,"#b98968");oval(25,59,8,14,"#b98968");
@@ -21,14 +34,21 @@ function art(canvas,type="hero",variant=0,pose=null){
  if(p?.smile){for(const k of [-1,1]){c.beginPath();c.arc(k*11,-7,5,Math.PI,2*Math.PI);c.strokeStyle=ink;c.lineWidth=1.8;c.stroke()}}
  else{oval(-11,-9,2.6,4,ink,null);oval(11,-9,2.6,4,ink,null)}oval(-21,0,p?.smile?8:6,p?.smile?4:3,"#df967e",null);oval(21,0,p?.smile?8:6,p?.smile?4:3,"#df967e",null);path([[-3,-1],[3,-1],[0,3]],ink,null);c.beginPath();c.arc(0,5,p?.smile?9:6,0,Math.PI);if(p?.smile){c.fillStyle="#92594a";c.fill()}c.strokeStyle=ink;c.stroke();
  round(-34,15,68,14,6,scarf);c.save();c.translate(24,26);c.rotate(p?.scarf||0);path([[-8,0],[8,0],[16,28],[0,22],[-8,30]],scarf);line([[3,9],[8,22]],"#f4db92");c.restore();line([[-23,19],[-23,25]],"#f4db92");
- oval(-46,30,9,12,white);c.save();c.translate(45,29);c.rotate(-(p?.wave||0));oval(0,0,9,12,white);c.restore();c.restore()};
+ if(holding){
+  for(const side of [-1,1]){
+   c.save();c.translate(side*46,22-(p?.wave||0)*4);c.rotate(side*(.10+(p?.wave||0)*.32));
+   // Paint the arm, then the glass, then the gripping hoof on top of its neck.
+   oval(-side*4,5,10,12,white);heldFlask(side,p);oval(side*5,-2,8,10,white);
+   c.restore()
+  }
+ }else{oval(-46,30,9,12,white);c.save();c.translate(45,29);c.rotate(-(p?.wave||0));oval(0,0,9,12,white);c.restore()}
+ c.restore()};
  if(type==="hero"){ // vintage laboratory counter
  c.strokeStyle="#d2b985";c.lineWidth=1;c.beginPath();c.arc(160,111,97,Math.PI,0);c.stroke();c.beginPath();c.arc(160,111,104,Math.PI,0);c.stroke();
  for(let i=0;i<3;i++){let x=25+i*27;line([[x,0],[x,20]],"#bd9761");oval(x,29,9,13,red);line([[x-5,21],[x-5,38]],"#e6b65c");line([[x,42],[x,49]],gold);line([[x-3,49],[x+3,49]],gold)}
  oval(160,184,113,14,"#b27f3d23",null);round(44,165,233,16,4,"#d4a36a");round(55,180,211,18,4,"#a96a4c");
- sheep(155,98,1.05,red,pose);
- round(68,115,12,23,2,"#fcf4df");path([[68,131],[80,131],[94,155],[54,155]],green);line([[63,144],[84,144]],"#c4d1a4");oval(68,149,2,2,white,null);
- round(235,110,10,25,2,white);path([[235,130],[245,130],[260,157],[220,157]],"#d98e71");oval(241,145,4,4,"#f9d890",null);oval(251,150,2,2,white,null);spark(103,42,9);spark(217,60,10);spark(67,81,5);spark(255,89,6);text("福",155,193,10,"#fff2d2");
+ sheep(155,98,1.05,red,pose,true);
+ spark(103,42,9);spark(217,60,10);spark(67,81,5);spark(255,89,6);text("福",155,193,10,"#fff2d2");
  }else if(type==="mix"){sheep(160,98,.76);round(62,133,196,32,6,"#c49b6c");round(70,128,180,9,3,"#e5ba80");round(97,71,13,23,2,white);path([[97,87],[110,87],[122,119],[85,119]],green);oval(104,104,3,4,white,null);round(220,68,11,25,2,white);path([[220,89],[231,89],[247,121],[206,121]],"#d87960");spark(129,45,10);spark(194,35,6);spark(240,64,9);spark(77,55,7);text("好运",160,153,14,"#fff8e1");
  }else if(type==="red"){for(const [x,y,rot] of [[112,104,-.22],[210,107,.22],[160,97,.02]]){c.save();c.translate(x,y);c.rotate(rot);round(-36,-56,72,113,7,red);path([[-35,-55],[35,-55],[35,-22],[0,-8],[-35,-22]],"#df6853",gold);oval(0,-9,13,13,gold);text("福",0,-4,16,red);line([[-24,43],[24,43]],"#e9bd73");c.restore()}for(let i=0;i<4;i++)oval(203+i*12,161-i*3,13,6,gold);spark(68,60,9);spark(250,43,10);spark(258,113,6);spark(92,169,7);
  }else if(type==="future"){oval(160,168,82,11,"#78573a22",null);path([[129,140],[191,140],[204,172],[116,172]],"#ba8060");round(111,166,98,11,5,"#d7ab61");oval(160,91,64,64,"#9eb29b");oval(160,91,58,58,"#b8cdb2","#f7f1d3");oval(141,66,23,13,"#e2ebca",null);spark(158,91,24,"#fff6d4");spark(185,71,7);spark(133,112,8);spark(200,114,6);spark(82,62,10);spark(240,44,12);spark(233,147,7);text("未 来",160,162,12,white);
