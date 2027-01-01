@@ -1,4 +1,12 @@
 import GameClient from "./game/GameClient";
+import { shareMetadata } from "./share-metadata";
+
+export async function generateMetadata({searchParams}) {
+  if (process.env.VERCEL !== "1") return shareMetadata("/");
+  const params = await searchParams;
+  const en = params?.lang === "en";
+  return shareMetadata(en ? "/?lang=en" : "/", en ? "en" : "zh");
+}
 
 export default function Home(){
  return (<>
