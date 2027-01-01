@@ -1,13 +1,20 @@
-# 2027 Lunar New Year Lucky Lab 🐑
+# 2027 新春好运研究所 · Lucky Lab
 
-An interactive bilingual Lunar New Year game with a lucky sheep maker, red packet blessings, a fortune orb, achievements, shareable lucky IDs and an original festive soundtrack.
+An original bilingual Lunar New Year mini-game for Malaysia. Built with the Next.js App Router, React, canvas illustrations and browser-local storage. No sign-in or runtime AI API is required.
 
 ## Development
 
-Run `python3 -m http.server 8000 --directory dist` and open http://localhost:8000. No dependencies, accounts or API keys are required.
+```bash
+npm ci
+npm run dev
+```
 
-## Deploy on Vercel
+## Build and deploy
 
-Import this repository with the Other framework preset, an empty build command and output directory `dist`. These settings are included in vercel.json. No environment variables are required.
+```bash
+npm run build
+```
 
-Progress and preferences are stored in the visitor's browser. Fortune readings are purely for entertainment, and virtual red packets have no cash value.
+Next.js exports the static site to `out/`. Deploy to Vercel using the Next.js framework preset. The public Open Graph and Twitter metadata are pre-rendered, so sharing previews do not depend on JavaScript. `NEXT_PUBLIC_SITE_URL` optionally overrides the canonical origin at build time; the default is the production Vercel domain.
+
+Gameplay logic lives in `app/game/`; artwork is drawn with Canvas, and audio assets are in `public/`. Existing saves use the same localStorage keys.

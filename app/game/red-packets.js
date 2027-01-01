@@ -1,5 +1,5 @@
 // Each tier is independently rolled; all 100 entries are virtual blessings.
-const packetTiers = [
+export const packetTiers = [
  {id:"common",name:"普通红包",en:"Common packet",chance:60,icon:"⚪",entries:[
 ["薪水起，物价不起！","Salary naik, prices stay put!"],
 ["祝你去 Mid Valley 永远有 Parking！","May Mid Valley always have parking for you!"],
@@ -109,7 +109,7 @@ const packetTiers = [
 ["隐藏称号：全马 Parking 守护神！你到哪里，哪里刚好有人离开，连 Mid Valley 都不例外！","Secret title: Malaysia's Parking Guardian! A space opens wherever you go, even Mid Valley!"]
  ]}
 ];
-function choosePacket(random=Math.random,seen=[],previous=null){
+export function choosePacket(random=Math.random,seen=[],previous=null){
  let roll=random()*100,tier=packetTiers[packetTiers.length-1];
  for(const candidate of packetTiers){if(roll<candidate.chance){tier=candidate;break}roll-=candidate.chance}
  let pool=tier.entries.filter(([zh])=>!seen.includes(zh));

@@ -1,6 +1,6 @@
 "use strict";
 // [Chinese keyword, Chinese blessing, English keyword, English blessing]
-const malaysianFortunes=[
+export const malaysianFortunes=[
  // 工作与打工人
  ["准时下班","五点半收工，六点已到家。老板，明天见啦！","Clock Out On Time","May you clock out on time and beat the jam. See you tomorrow, boss!"],
  ["加薪有望","愿你的薪水涨得比 teh tarik 的价格还快。","Pay Raise Please","May your salary rise faster than the price of teh tarik."],
