@@ -90,3 +90,12 @@ html[lang="en"] .hero h1{font-size:clamp(40px,5.3vw,64px);letter-spacing:-.05em}
 .station-copy .go-spark { flex:none; font-family:inherit; font-size:.92em; line-height:1; }
 @media(max-width:600px){.station-copy .go{min-height:38px;gap:5px;padding:7px 3px}.station-copy p{min-height:0}.station-copy strong{min-height:2.35em;display:flex;align-items:flex-start}.station-copy .go-label{overflow-wrap:anywhere}}
 .footer-share{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:16px}.footer-share .pill{font-size:13px}
+
+.card-formats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 12px}
+.card-formats .pill{font-size:14px;padding:9px 8px;min-width:0;border-radius:12px;text-align:center}
+.card-formats .pill[aria-pressed="true"]{background:#a92e31;border-color:#a92e31;color:#fff8df;box-shadow:0 3px 0 #782224}
+.card-preview.story-preview{display:block;width:min(100%,252px);height:auto;aspect-ratio:9/16;margin:12px auto 16px;border-radius:12px}
+.story-help{margin:12px 0 0;padding:12px 14px;background:#faedcf;border:1px solid #e6cb96;border-radius:14px}
+.story-help[hidden]{display:none}
+.story-help p{font-size:14px;margin:0 0 9px;line-height:1.5}
+.story-help .pill{font-size:14px}

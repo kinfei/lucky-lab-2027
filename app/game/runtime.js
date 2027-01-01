@@ -1,3 +1,4 @@
+import {drawStoryPoster} from "./story-poster";
 import {malaysianFortunes} from "./fortunes";
 import {packetTiers,choosePacket} from "./red-packets";
 
@@ -26,6 +27,7 @@ translationPairs.push(
 );
 translationPairs.push(["🐑 新手导览","🐑 How to play"]);
 translationPairs.push(["开始合成","Mix your luck"],["拆个红包","Open a packet"],["探索未来","Discover your future"],["戳个泡泡","Pop a bubble"],["↗ 分享给朋友","↗ Share with friends"],["游戏链接已复制","Game link copied"],["请复制浏览器链接分享","Copy the browser link to share"]);
+translationPairs.push(["好运身份证","Lucky ID"],["IG Story 海报","IG Story poster"],["选择分享格式","Choose share format"],["保存海报","Save poster"],["分享海报","Share poster"],["复制游戏链接","Copy game link"],["海报已生成","Poster saved"],["保存海报后，到 Instagram Story 上传图片，再添加链接贴纸。","Save the poster, upload it to Instagram Stories and add a link sticker."],["专属好运海报","Personal lucky poster"]);
 const dict=new Map(translationPairs);
 const requestedLang=new URLSearchParams(location.search).get("lang");
 let lang=requestedLang==="en"||(requestedLang===null&&location.pathname.replace(/\/$/,"")==="/en")?"en":"zh";
@@ -174,23 +176,40 @@ function redLab(){
 function futureLab(){content(artTag("future")+'<h2 id="modalTitle">未来预测仪</h2><p>88 种大马好运关键词，点一下就知道！</p><button class="primary full" id="predict">✦ 摇一摇，看看 2027</button><p style="margin-top:14px">纯属娱乐，未来由自己创造。</p>');$("#predict").onclick=()=>{const token=generation;$("#predict").disabled=true;$("#predict").textContent=tr("正在接收好运信号…");$(".modal-art").classList.add("shaking");setTimeout(()=>{if(token!==generation)return;state.futures++;state.future=nextFortune();unlock();celebrate();content(artTag("future")+'<h2 id="modalTitle">你的 2027 年度关键词</h2><div class="result"><span class="rare">娱乐预测</span><h3>'+state.future[0]+'</h3><p>'+state.future[1]+'</p></div><div class="rowbtn"><button class="secondary" id="predictAgain">再预测一次</button><button class="primary" id="futureFinish">收下好运</button></div>');$("#predictAgain").onclick=futureLab;$("#futureFinish").onclick=close},1000)}}
 function achievements(){content('<h2 id="modalTitle">隐藏成就</h2><p>已收集 '+state.unlocked.length+' / '+badges.length+' 个好运印章</p><div class="achievements">'+badges.map(([id,emoji,title,desc])=>{const on=state.unlocked.includes(id);return '<div class="badge '+(on?"":"locked")+'"><strong>'+(on?emoji+" "+title:"🔒 "+(id==="rare"?"神秘成就":title))+'</strong><small>'+(on||id!=="rare"?desc:"继续实验，发现惊喜")+'</small></div>'}).join("")+'</div><button class="primary full" id="achClose">继续收集</button>');$("#achClose").onclick=close}
 function drawCard(){const cv=$("#shareCard"),c=cv.getContext("2d"),w=cv.width,h=cv.height,s=state.sheep;c.clearRect(0,0,w,h);c.fillStyle="#f8e9cb";c.fillRect(0,0,w,h);c.strokeStyle="#a73431";c.lineWidth=5;c.strokeRect(20,20,w-40,h-40);c.lineWidth=1.5;c.strokeRect(29,29,w-58,h-58);c.fillStyle="#a73431";c.fillRect(41,41,w-82,82);const t=(v,x,y,size,color="#71372b",bold=true)=>{c.font=(bold?"bold ":"")+size+'px "PingFang SC","Microsoft YaHei",sans-serif';c.fillStyle=color;c.textAlign="center";c.fillText(tr(v),x,y,w-90)};t("2027 新春好运研究所",w/2,93,30,"#fff0cb");t("LUCKY SHEEP · ID CARD",w/2,155,19,"#a36d36");let a=document.createElement("canvas");a.width=640;a.height=440;art(a,"sheep",s.variant);c.drawImage(a,w/2-240,171,480,330);t(s.title,w/2,502,49,"#9d302f");t(s.rare?"✦ SSR 隐藏好运":"✦ 羊年限定好运",w/2,540,23,"#9a7738");t(state.name.slice(0,15)||"好运研究员",w/2,590,34);t(s.goals.join(" · "),w/2,630,24,"#815b40");t(s.desc,w/2,675,22);if(state.future)t("年度关键词 · "+state.future[0],w/2,712,24,"#a73431");t("编号 "+s.id,w/2,754,17,"#9a7738",false);t("祝你所愿皆如愿",w/2,803,25,"#a73431")}
-function card(){if(!state.sheep){content('<h2 id="modalTitle">我的好运身份证</h2>'+artTag("sheep")+'<p>先到好运合成器领养一只小羊，再来制作专属身份证。</p><button class="primary full" id="goMix">去合成小羊</button>');$("#goMix").onclick=()=>{active="mix";mix()};return}content('<h2 id="modalTitle">我的好运身份证</h2><p>填上昵称，保存或分享你的羊年好运！</p><label for="nickname">昵称（选填）</label><input id="nickname" class="nameinput" maxlength="15" placeholder="好运研究员" autocomplete="off"><canvas id="shareCard" class="card-preview" width="660" height="850" aria-label="好运身份证图片"></canvas><div class="rowbtn"><button class="secondary" id="download">保存图片</button><button class="primary" id="share">分享好运</button></div>');$("#nickname").value=state.name;$("#nickname").oninput=e=>{state.name=e.target.value;save();drawCard()};drawCard();$("#download").onclick=()=>{const a=document.createElement("a");a.download="2027-"+state.sheep.id+".png";a.href=$("#shareCard").toDataURL("image/png");a.click();toast("好运卡已生成")};$("#share").onclick=async()=>{const cv=$("#shareCard");const message=lang==="en"?"I adopted "+tr(state.sheep.title)+"! Collect your own luck at the Lunar New Year Lucky Lab: "+shareURL():"我领养了"+state.sheep.title+"！来新春好运研究所收集你的专属好运吧："+shareURL();try{const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const file=new File([blob],"2027-lucky-sheep.png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({title:tr("我的好运身份证"),text:message,files:[file]});return}if(navigator.share){await navigator.share({title:tr("2027 新春好运研究所"),text:message});return}if(navigator.clipboard){await navigator.clipboard.writeText(message);toast("分享文字与链接已复制");return}throw Error("No share")}catch(e){if(e.name==="AbortError")return;toast("请保存图片，并复制浏览器链接分享")}}}
+let cardFormat="id";
+function renderShareCard(){
+ const cv=$("#shareCard"),s=state.sheep;
+ if(cardFormat==="story")drawStoryPoster(cv,{lang,sheep:{...s,title:tr(s.title),desc:tr(s.desc)},nickname:state.name.slice(0,15),future:state.future?tr(state.future[0]):"",goals:s.goals.map(tr),art});
+ else{cv.width=660;cv.height=850;drawCard()}
+}
+function card(){
+ if(!state.sheep){content('<h2 id="modalTitle">我的好运身份证</h2>'+artTag("sheep")+'<p>先到好运合成器领养一只小羊，再来制作专属身份证。</p><button class="primary full" id="goMix">去合成小羊</button>');$("#goMix").onclick=()=>{active="mix";mix()};return}
+ content('<h2 id="modalTitle">我的好运身份证</h2><p>填上昵称，保存或分享你的羊年好运！</p><label for="nickname">昵称（选填）</label><input id="nickname" class="nameinput" maxlength="15" placeholder="好运研究员" autocomplete="off"><div class="card-formats" role="group" aria-label="选择分享格式"><button type="button" class="pill" id="formatID" aria-pressed="true">好运身份证</button><button type="button" class="pill" id="formatStory" aria-pressed="false">IG Story 海报</button></div><canvas id="shareCard" class="card-preview" width="660" height="850" aria-label="好运身份证图片"></canvas><div class="rowbtn"><button class="secondary" id="download">保存图片</button><button class="primary" id="share">分享好运</button></div><div id="storyHelp" class="story-help" hidden><p>保存海报后，到 Instagram Story 上传图片，再添加链接贴纸。</p><button type="button" class="pill" id="copyStoryLink">复制游戏链接</button></div>');
+ $("#nickname").value=state.name;$("#nickname").oninput=e=>{state.name=e.target.value;save();renderShareCard()};
+ function setFormat(format){cardFormat=format;const story=format==="story",cv=$("#shareCard");$("#formatID").setAttribute("aria-pressed",String(!story));$("#formatStory").setAttribute("aria-pressed",String(story));cv.classList.toggle("story-preview",story);cv.setAttribute("aria-label",tr(story?"专属好运海报":"好运身份证图片"));$("#download").textContent=tr(story?"保存海报":"保存图片");$("#share").textContent=tr(story?"分享海报":"分享好运");$("#storyHelp").hidden=!story;renderShareCard()}
+ $("#formatID").onclick=()=>setFormat("id");$("#formatStory").onclick=()=>setFormat("story");setFormat(cardFormat);
+ const posterName=()=>cardFormat==="story"?"lucky-lab-2027-story-"+state.sheep.id+".png":"2027-"+state.sheep.id+".png";
+ function downloadCard(){const a=document.createElement("a");a.download=posterName();a.href=$("#shareCard").toDataURL("image/png");a.click();toast(cardFormat==="story"?"海报已生成":"好运卡已生成")}
+ $("#download").onclick=downloadCard;
+ $("#copyStoryLink").onclick=async()=>{try{await navigator.clipboard.writeText(shareURL());toast("游戏链接已复制")}catch{if(navigator.share){try{await navigator.share({url:shareURL()})}catch{}}else toast("请复制浏览器链接分享")}};
+ $("#share").onclick=async()=>{const cv=$("#shareCard"),story=cardFormat==="story",message=lang==="en"?"I adopted "+tr(state.sheep.title)+"! Collect your own luck at the Lunar New Year Lucky Lab: "+shareURL():"我领养了"+state.sheep.title+"！来新春好运研究所收集你的专属好运吧："+shareURL();try{const blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(!blob)throw Error("Unable to render image");const file=new File([blob],posterName(),{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({title:tr(story?"专属好运海报":"我的好运身份证"),text:message,files:[file]});return}if(story){downloadCard();return}if(navigator.share){await navigator.share({title:tr("2027 新春好运研究所"),text:message});return}if(navigator.clipboard){await navigator.clipboard.writeText(message);toast("分享文字与链接已复制");return}throw Error("No share")}catch(e){if(e.name==="AbortError")return;if(story){downloadCard();return}toast("请保存图片，并复制浏览器链接分享")}}
+}
 const music=$("#bgMusic"),musicBtn=$("#musicBtn"),languageBtn=$("#languageBtn");
 let soundOn=false;music.volume=.65;
 function controls(){languageBtn.textContent=lang==="en"?"中文":"EN";languageBtn.setAttribute("aria-label",lang==="en"?"切换为中文":"Switch to English");musicBtn.innerHTML=(soundOn?"♫":"♩")+' <span class="music-word">'+(lang==="en"?"Music":"音乐")+'</span>';musicBtn.setAttribute("aria-pressed",String(soundOn));musicBtn.setAttribute("aria-label",lang==="en"?(soundOn?"Mute background music":"Play background music"):(soundOn?"关闭背景音乐":"播放背景音乐"))}
 musicBtn.onclick=async()=>{if(soundOn){music.pause();soundOn=false;controls();return}try{await music.play();soundOn=true;controls()}catch{toast(lang==="en"?"Music could not play. Please try again.":"音乐暂时无法播放，请再试一次")}};
 music.addEventListener("pause",()=>{soundOn=false;controls()});
-languageBtn.onclick=()=>{lang=lang==="en"?"zh":"en";try{const url=new URL("/",location.origin);url.searchParams.set("lang",lang);history.replaceState(history.state,"",url)}catch{}localize();update();controls()};
+languageBtn.onclick=()=>{lang=lang==="en"?"zh":"en";try{const url=new URL("/",location.origin);url.searchParams.set("lang",lang);history.replaceState(history.state,"",url)}catch{}localize();update();controls();if(active==="card"&&$("#shareCard"))card()};
 update();controls();
 
 // A short, optional first-run walkthrough. Pre-recorded bilingual speech is opt-in.
 const tourSteps=[
- {title:"欢迎光临！",en:"Welcome to the Lucky Lab!",art:"hero",zh:"咩～ 欢迎来到好运研究所！我是你的好运小羊。来，我们慢慢玩，一起收集新年好运吧！",speech:"Baa! Welcome to the Lucky Lab. I'm your lucky sheep. Let's take our time and collect some New Year luck!"},
- {title:"好运合成器",en:"Lucky Sheep Maker",art:"mix",mode:"mix",zh:"先选三个心愿，就能领养你的专属小羊。也可以直接一键领好运哦！",speech:"Pick three wishes to adopt your very own sheep. Or just tap Get Lucky to meet your new little friend!"},
- {title:"红包实验室",en:"Red Packet Lab",art:"red",mode:"red",zh:"选一个红包拆开吧！一百种大马搞笑祝福等着你，还有机会抽到隐藏金红包！",speech:"Choose any red packet. There are a hundred funny Malaysian blessings, and you might even find a secret golden packet!"},
- {title:"未来预测仪",en:"Fortune Orb",art:"future",mode:"future",zh:"摇一摇好运球，看看你的年度关键词。这只是一个好玩的娱乐预测啦！",speech:"Shake the fortune orb to discover your word of the year. It's only a bit of fun, lah!"},
- {title:"戳戳好运",en:"Bubble Pop",art:"bubble",mode:"bubble",zh:"这里没有倒计时。想戳哪个泡泡就戳哪个，收下六份祝福！",speech:"No timer here. Pop any bubble you like, and collect all six little blessings at your own pace."},
- {title:"把好运带回家",en:"Take your luck home",art:"sheep",mode:"card",zh:"领养小羊后，记得制作好运身份证，再分享给朋友。多摸摸我，还有隐藏成就哦！",speech:"Once you've adopted a sheep, make your Lucky ID and share it with friends. Pet me for some secret achievements too!"}
+ {title:"欢迎光临！",en:"Welcome to the Lucky Lab!",art:"hero",zh:"哈咯，新年快乐！我是好运小羊。来，跟我一起收集好运吧！",speech:"Baa! Welcome to the Lucky Lab. I'm your lucky sheep. Let's take our time and collect some New Year luck!"},
+ {title:"好运合成器",en:"Lucky Sheep Maker",art:"mix",mode:"mix",zh:"先选三个心愿，就可以领养自己的小羊。懒得选？按一键领好运就好啦！",speech:"Pick three wishes to adopt your very own sheep. Or just tap Get Lucky to meet your new little friend!"},
+ {title:"红包实验室",en:"Red Packet Lab",art:"red",mode:"red",zh:"随便挑个红包来拆吧！这里有一百种大马式祝福，说不定还会抽到金红包哦！",speech:"Choose any red packet. There are a hundred funny Malaysian blessings, and you might even find a secret golden packet!"},
+ {title:"未来预测仪",en:"Fortune Orb",art:"future",mode:"future",zh:"摇一摇这个球，看看今年的好运关键词。纯粹玩玩，别太认真啊！",speech:"Shake the fortune orb to discover your word of the year. It's only a bit of fun, lah!"},
+ {title:"戳戳好运",en:"Bubble Pop",art:"bubble",mode:"bubble",zh:"这里没有时间限制哦。喜欢哪个泡泡，就戳哪个，收齐六个祝福！",speech:"No timer here. Pop any bubble you like, and collect all six little blessings at your own pace."},
+ {title:"把好运带回家",en:"Take your luck home",art:"sheep",mode:"card",zh:"领养小羊后，可以做一张好运身份证，也可以保存海报发给朋友。记得多摸摸我哦！",speech:"Once you've adopted a sheep, make your Lucky ID and share it with friends. Pet me for some secret achievements too!"}
 ];
 let tourIndex=0,tourVoice=false,tourTalking=false,tourAudio=null;
 const speechAvailable=()=>typeof Audio==="function";
@@ -208,8 +227,8 @@ function tourVoiceUI(){
 function speakTour(){
  stopTourSpeech();
  if(!tourVoice||!speechAvailable()||active!=="tour"){tourVoiceUI();return}
- const clip=new Audio("/guide/"+(lang==="en"?"en":"zh")+"-"+(tourIndex+1)+".mp3");
- clip.preload="auto";clip.volume=.92;clip.playbackRate=1.12;clip.preservesPitch=true;tourAudio=clip;
+ const clip=new Audio("/guide/"+(lang==="en"?"en":"zh-v2")+"-"+(tourIndex+1)+".mp3");
+ clip.preload="auto";clip.volume=.92;clip.playbackRate=lang==="en"?1.12:1;clip.preservesPitch=true;tourAudio=clip;
  const failed=()=>{if(tourAudio!==clip)return;tourVoice=false;stopTourSpeech();tourVoiceUI();const status=$("#tourVoiceStatus");if(status)status.textContent=lang==="en"?"Voice could not play. Tap Listen to try again.":"语音暂时无法播放，请再点一次。"};
  clip.onplaying=()=>{if(tourAudio!==clip)return;tourTalking=true;music.volume=.18;tourVoiceUI()};
  clip.onended=()=>{if(tourAudio!==clip)return;tourAudio=null;tourTalking=false;music.volume=.65;tourVoiceUI()};
