@@ -145,42 +145,38 @@ music.addEventListener("pause",()=>{soundOn=false;controls()});
 languageBtn.onclick=()=>{lang=lang==="en"?"zh":"en";try{localStorage.setItem("lucky-lab-lang",lang)}catch{}localize();update();controls()};
 update();controls();
 
-// A short, optional first-run walkthrough. Speech is device-native and opt-in.
+// A short, optional first-run walkthrough. Pre-recorded bilingual speech is opt-in.
 const tourSteps=[
- {title:"欢迎光临！",en:"Welcome to the Lucky Lab!",art:"hero",zh:"咩～ 我是你的好运小羊！今年不用动脑，跟着我一起制造好运。准备好了吗？",speech:"Baa! I'm your lucky sheep. No brain power needed! Let me show you around. Ready?"},
- {title:"好运合成器",en:"Lucky Sheep Maker",art:"mix",mode:"mix",zh:"先选三个你最想要的心愿，或者直接一键领好运，就能领养专属小羊。还有机会遇到隐藏稀有羊哦！",speech:"Choose three wishes or tap Get Lucky to adopt your sheep. You might even find a secret rare sheep!"},
- {title:"红包实验室",en:"Red Packet Lab",art:"red",mode:"red",zh:"随便挑一个红包拆开！里面有一百种大马搞笑祝福，还有百分之三的机会拆到传说级金红包。",speech:"Open any packet! There are one hundred funny Malaysian blessings, with a three percent chance of a legendary gold packet."},
- {title:"未来预测仪",en:"Fortune Orb",art:"future",mode:"future",zh:"摇一摇好运球，看看你的二零二七年度关键词。八十八种大马好运等着你！纯属娱乐啦。",speech:"Shake the orb to discover your word for 2027. There are eighty-eight Malaysian fortunes waiting for you! Just for fun, lah."},
- {title:"戳戳好运",en:"Bubble Pop",art:"bubble",mode:"bubble",zh:"这里没有倒计时，想戳哪个就戳哪个！戳完六颗泡泡，就能收下六份祝福。",speech:"No timer here. Just pop whichever bubble you like! Pop all six to collect six blessings."},
- {title:"把好运带回家",en:"Take your luck home",art:"sheep",mode:"card",zh:"领养小羊后，记得制作好运身份证分享给朋友！多玩几次、摸摸小羊，还能解锁隐藏成就。新年快乐！",speech:"After adopting a sheep, make your Lucky ID and share it with friends! Play more and pet me to unlock hidden achievements. Happy Lunar New Year!"}
+ {title:"欢迎光临！",en:"Welcome to the Lucky Lab!",art:"hero",zh:"咩～ 欢迎来到好运研究所！我是你的好运小羊。来，我们慢慢玩，一起收集新年好运吧！",speech:"Baa! Welcome to the Lucky Lab. I'm your lucky sheep. Let's take our time and collect some New Year luck!"},
+ {title:"好运合成器",en:"Lucky Sheep Maker",art:"mix",mode:"mix",zh:"先选三个心愿，就能领养你的专属小羊。也可以直接一键领好运哦！",speech:"Pick three wishes to adopt your very own sheep. Or just tap Get Lucky to meet your new little friend!"},
+ {title:"红包实验室",en:"Red Packet Lab",art:"red",mode:"red",zh:"选一个红包拆开吧！一百种大马搞笑祝福等着你，还有机会抽到隐藏金红包！",speech:"Choose any red packet. There are a hundred funny Malaysian blessings, and you might even find a secret golden packet!"},
+ {title:"未来预测仪",en:"Fortune Orb",art:"future",mode:"future",zh:"摇一摇好运球，看看你的年度关键词。这只是一个好玩的娱乐预测啦！",speech:"Shake the fortune orb to discover your word of the year. It's only a bit of fun, lah!"},
+ {title:"戳戳好运",en:"Bubble Pop",art:"bubble",mode:"bubble",zh:"这里没有倒计时。想戳哪个泡泡就戳哪个，收下六份祝福！",speech:"No timer here. Pop any bubble you like, and collect all six little blessings at your own pace."},
+ {title:"把好运带回家",en:"Take your luck home",art:"sheep",mode:"card",zh:"领养小羊后，记得制作好运身份证，再分享给朋友。多摸摸我，还有隐藏成就哦！",speech:"Once you've adopted a sheep, make your Lucky ID and share it with friends. Pet me for some secret achievements too!"}
 ];
-let tourIndex=0,tourVoice=false,tourTalking=false,tourUtterance=null;
-const speechAvailable=()=>("speechSynthesis" in window && "SpeechSynthesisUtterance" in window);
+let tourIndex=0,tourVoice=false,tourTalking=false,tourAudio=null;
+const speechAvailable=()=>typeof Audio==="function";
 function stopTourSpeech(){
- const old=tourUtterance;tourUtterance=null;tourTalking=false;
- if(old&&speechAvailable())window.speechSynthesis.cancel();
- if(typeof music!=="undefined")music.volume=.65;
+ const old=tourAudio;tourAudio=null;tourTalking=false;
+ if(old){old.onplaying=old.onended=old.onerror=null;old.pause()}
+ music.volume=.65;
 }
 function tourVoiceUI(){
  const button=$("#tourListen");if(!button)return;
  button.setAttribute("aria-pressed",String(tourVoice));
  button.textContent=lang==="en"?(tourVoice?"🔊 Voice on":"🔈 Listen"):(tourVoice?"🔊 语音已开启":"🔈 听小羊说话");
- const status=$("#tourVoiceStatus");if(status){status.textContent=tourTalking?(lang==="en"?"Sheep is speaking…":"小羊说话中…"):""}
+ const status=$("#tourVoiceStatus");if(status)status.textContent=tourTalking?(lang==="en"?"Sheep is speaking…":"小羊说话中…"):"";
 }
 function speakTour(){
  stopTourSpeech();
  if(!tourVoice||!speechAvailable()||active!=="tour"){tourVoiceUI();return}
- const step=tourSteps[tourIndex],utter=new SpeechSynthesisUtterance(lang==="en"?step.speech:step.zh);
- utter.lang=lang==="en"?"en-MY":"zh-CN";utter.rate=.94;utter.pitch=1.12;
- const voices=window.speechSynthesis.getVoices();
- const pref=lang==="en"?["en-MY","en-SG","en-GB","en-US"]:["zh-MY","zh-CN","zh-TW","zh-HK"];
- const voice=pref.map(code=>voices.find(v=>v.lang.toLowerCase()===code.toLowerCase())).find(Boolean)||voices.find(v=>v.lang.toLowerCase().startsWith(lang==="en"?"en":"zh"));
- if(voice)utter.voice=voice;
- tourUtterance=utter;
- utter.onstart=()=>{if(tourUtterance!==utter)return;tourTalking=true;music.volume=.18;tourVoiceUI()};
- utter.onend=()=>{if(tourUtterance!==utter)return;tourUtterance=null;tourTalking=false;music.volume=.65;tourVoiceUI()};
- utter.onerror=()=>{if(tourUtterance!==utter)return;tourVoice=false;stopTourSpeech();tourVoiceUI();const status=$("#tourVoiceStatus");if(status)status.textContent=lang==="en"?"Voice unavailable on this device. You can still read the guide.":"此设备暂时无法朗读，你仍然可以阅读导览。"};
- try{window.speechSynthesis.speak(utter)}catch{utter.onerror()}
+ const clip=new Audio("guide/"+(lang==="en"?"en":"zh")+"-"+(tourIndex+1)+".mp3");
+ clip.preload="auto";clip.volume=.92;tourAudio=clip;
+ const failed=()=>{if(tourAudio!==clip)return;tourVoice=false;stopTourSpeech();tourVoiceUI();const status=$("#tourVoiceStatus");if(status)status.textContent=lang==="en"?"Voice could not play. Tap Listen to try again.":"语音暂时无法播放，请再点一次。"};
+ clip.onplaying=()=>{if(tourAudio!==clip)return;tourTalking=true;music.volume=.18;tourVoiceUI()};
+ clip.onended=()=>{if(tourAudio!==clip)return;tourAudio=null;tourTalking=false;music.volume=.65;tourVoiceUI()};
+ clip.onerror=failed;
+ clip.play().catch(failed);
  tourVoiceUI()
 }
 function endTour(){stopTourSpeech();tourVoice=false;try{localStorage.setItem("lucky-lab-tour-v1","seen")}catch{}}
@@ -189,7 +185,7 @@ function renderTour(){
  const step=tourSteps[tourIndex],en=lang==="en",last=tourIndex===tourSteps.length-1;
  const T=(zh,english)=>en?english:zh;
  content('<div class="tour-top"><span class="tour-narrator">🐑 '+T("小羊研究员","Sheep Guide")+'</span><button type="button" class="pill tour-language" id="tourLang">'+T("EN","中文")+'</button></div><div class="tour-steps" aria-label="'+T("新手导览进度","Guide progress")+'">'+tourSteps.map((_,i)=>'<i class="'+(i<=tourIndex?"filled":"")+'"></i>').join("")+'</div><div class="tour-art">'+artTag(step.art)+'</div><h2 id="modalTitle">'+T(step.title,step.en)+'</h2><div class="tour-bubble" role="status"><p>'+T(step.zh,step.speech)+'</p></div><div class="tour-tools"><button class="pill" id="tourListen" type="button" aria-pressed="false">🔈 '+T("听小羊说话","Listen")+'</button><span id="tourVoiceStatus" class="tour-voice-note" aria-live="polite"></span></div><div class="tour-navigation"><button id="tourBack" class="secondary" '+(tourIndex===0?"disabled":"")+'>'+T("上一页","Back")+'</button><button id="tourNext" class="primary">'+(last?T("开始玩！","Let's play!"):T("下一页","Next"))+'</button></div><div class="tour-footer"><button class="tour-text" id="tourSkip">'+T("跳过导览","Skip tour")+'</button>'+(step.mode?'<button class="tour-text" id="tourTry">'+T("试试这个 ✦","Try this ✦")+'</button>':"")+'</div>');
- // These labels are authored in the selected language; they remain readable even without TTS.
+ // These labels are authored in the selected language; they remain readable even without audio playback.
  $("#tourLang").onclick=()=>{stopTourSpeech();languageBtn.onclick();renderTour();if(tourVoice)speakTour();$("#tourLang").focus()};
  $("#tourBack").onclick=()=>{if(tourIndex<=0)return;tourIndex--;renderTour();if(tourVoice)speakTour();$("#tourNext").focus()};
  $("#tourNext").onclick=()=>{if(last){close();return}tourIndex++;renderTour();if(tourVoice)speakTour();$("#tourNext").focus()};

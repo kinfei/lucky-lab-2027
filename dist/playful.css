@@ -66,3 +66,11 @@ html[lang="en"] .hero h1{font-size:clamp(40px,5.3vw,64px);letter-spacing:-.05em}
 @keyframes tourTalk{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.hero-link.tour-link{margin:2px auto 0}.tour-art{height:107px}.tour-art .modal-art{width:156px;height:107px}.tour-bubble{padding:12px}.tour-bubble p{font-size:15px!important}.tour-top{margin-bottom:9px}}
 @media(prefers-reduced-motion:reduce){.tour-bubble{animation:none}}
+
+/* A deliberate two-row action group, aligned in both languages. */
+.hero-actions{display:grid;gap:12px;width:100%;max-width:390px;margin:20px 0 0}
+.hero-actions .primary{width:100%;margin:0;min-height:52px}
+.hero-secondary{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.hero-secondary .hero-link,.hero-secondary .tour-link{display:flex;align-items:center;justify-content:center;min-width:0;min-height:40px;margin:0;padding:8px 7px;font-size:14px;line-height:1.25;color:#fff0c2;text-align:center;border:1px solid #f5d5a2a0;border-radius:12px;background:#fff0c216;text-decoration:none;white-space:normal;box-shadow:none}
+.hero-secondary .hero-link:hover{background:#fff0c230}
+@media(max-width:600px){.hero-actions{order:4;margin:10px auto 0;gap:10px;max-width:420px}.hero-actions .primary{width:100%;max-width:none}.hero-secondary .hero-link,.hero-secondary .tour-link{font-size:13px;min-height:42px}}
