@@ -7,3 +7,31 @@ html[lang="en"] .hero h1{font-size:clamp(40px,5.3vw,64px);letter-spacing:-.05em}
 @media(max-width:700px){.wrap{padding:0 14px}.top{padding:14px 0 12px;gap:5px}.brand{font-size:15px;gap:6px}.brand-copy small{font-size:9px}.logo{width:35px;height:35px;font-size:22px;border-radius:10px}.topright{gap:4px}.topright .pill{padding:6px 7px;border-radius:10px;font-size:12px}.hero{display:flex;flex-direction:column;gap:8px;border-radius:24px;min-height:0;padding:19px 17px 20px;margin-bottom:16px;text-align:center}.hero-copy{display:contents}.kicker{order:0;justify-content:center;font-size:12px}.hero h1{order:1;font-size:47px;line-height:1.03;margin:1px 0 6px}.hero h1 br{display:none}.hero h1 em{display:block}.hero p{order:3;font-size:15px;line-height:1.5;margin:7px 0 0}.hero .primary{order:4;width:100%;font-size:17px;padding:11px 14px;max-width:420px}.hero-link{order:5;margin:4px 0 0;font-size:13px;padding:4px}.hero-art{order:2;width:100%;max-width:280px;aspect-ratio:1.55;max-height:none;margin:1px auto 5px}.hero-art canvas{width:100%;height:100%;object-fit:contain}.pet-speech{font-size:12px;padding:6px 8px;right:0;top:4%}.pet-hint{font-size:12px;padding:4px 9px;bottom:6%}.art-star{font-size:30px}.star-c{font-size:25px}.wish-strip{letter-spacing:0;font-size:13px;margin:0 0 14px}.section-title{margin-bottom:11px}.section-title h2{font-size:25px}.progress{font-size:12px;padding:4px 9px}.station-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.station{display:flex;min-height:0;border-radius:17px}.illustration{height:105px;min-height:0}.illustration canvas{width:auto;height:100%;max-width:100%}.station-copy{padding:10px 10px 11px}.station-copy strong{font-size:18px;line-height:1.18}.station-copy p{font-size:13px;margin:5px 0 10px;min-height:39px}.station-copy .go{font-size:12px;padding:6px 2px;border-radius:9px}.done{top:6px;left:6px;right:auto;font-size:10px;padding:2px 6px}.bottom{margin-top:19px;gap:10px}.dialog{border-radius:20px}.bubble-grid{gap:10px}.bubble{font-size:25px}html[lang="en"] .hero h1{font-size:43px}html[lang="en"] .station-copy strong{font-size:16px;line-height:1.15;min-height:36px}html[lang="en"] .station-copy p{min-height:51px}}
 @media(max-width:350px){.brand-copy small{display:none}.hero h1{font-size:40px}.station-copy strong{font-size:16px}.station-copy p{font-size:12px}.topright .pill{padding:5px}.bubble-grid{gap:6px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Red Packet Lab: four physical-looking collectible rarities. */
+.packet-common{--packet-bg:#fff9ee;--packet-line:#bba58c;--packet-ink:#69584c;--packet-glow:#bba58c35}
+.packet-lucky{--packet-bg:#edf7ff;--packet-line:#77a7cc;--packet-ink:#245b89;--packet-glow:#77a7cc55}
+.packet-rare{--packet-bg:#f5edff;--packet-line:#ae83d3;--packet-ink:#674095;--packet-glow:#ae83d366}
+.packet-legendary{--packet-bg:#fff3c5;--packet-line:#d7a331;--packet-ink:#865319;--packet-glow:#f4c54c99}
+.packet-progress{display:flex;justify-content:space-between;align-items:center;color:#955d49;font-size:.86rem;margin:14px 0 6px;text-align:left}
+.packet-progress strong{font-variant-numeric:tabular-nums;color:#9f3345}
+.packet-track{height:8px;background:#f1dfca;border-radius:99px;overflow:hidden;margin:0 0 12px}
+.packet-track i{display:block;height:100%;background:linear-gradient(90deg,#c84546,#e4a543);border-radius:99px;transition:width .3s}
+.packet-odds{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:14px 0}
+.packet-odds-item{display:flex;align-items:center;gap:5px;padding:8px 7px;border:1px solid var(--packet-line);border-radius:9px;background:var(--packet-bg);color:var(--packet-ink);font-size:.73rem;text-align:left}
+.packet-odds-item strong{margin-left:auto;white-space:nowrap}
+.packet-disclaimer{font-size:.76rem!important;color:#8e705e}
+.packet-result{background:var(--packet-bg)!important;border:2px solid var(--packet-line)!important;color:var(--packet-ink);box-shadow:0 4px 0 var(--packet-line),0 8px 24px var(--packet-glow);padding:18px 14px!important;overflow:hidden;position:relative}
+.packet-result h3{font-size:clamp(20px,4.5vw,28px)!important;line-height:1.5;color:var(--packet-ink)!important;overflow-wrap:anywhere;margin:14px 0 10px}
+.packet-tier{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--packet-line);color:var(--packet-ink);border-radius:99px;background:#ffffff9c;padding:6px 10px;font-weight:800;font-size:.85rem}
+.packet-tier small{font-size:.72rem;opacity:.85}
+.packet-new{color:var(--packet-ink)!important;font-size:.82rem!important;margin:0!important}
+.packet-reveal{animation:packetReveal .42s cubic-bezier(.2,.8,.3,1.1) both}
+.packet-legendary .packet-result{box-shadow:0 4px 0 #c38b25,0 0 26px #f1c65988;background:linear-gradient(120deg,#fff1bf,#fffaf0,#ffdf83)!important}
+.packet-legendary .packet-tier{background:#ffe8a7}
+.packet-opening{animation:packetOpen .38s ease both}
+.envelope:disabled{cursor:default}
+@keyframes packetOpen{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-7px) rotate(-7deg)}60%{transform:translateY(-12px) rotate(7deg)}100%{transform:translateY(-4px) scale(1.1)}}
+@keyframes packetReveal{from{transform:translateY(12px) scale(.94);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@media(max-width:390px){.packet-odds-item{font-size:.7rem;gap:3px;padding:7px 5px}.packet-tier{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){.packet-reveal,.packet-opening{animation:none}.packet-track i{transition:none}}

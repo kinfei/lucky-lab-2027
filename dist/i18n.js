@@ -13,6 +13,13 @@ translationPairs.push(
 ["羊年到，","Hello, Year of the Goat!"],["好运抱抱！","Hugs & Good Luck!"],["今天的快乐，由这只小羊负责。","This little sheep is here to brighten your day."],["点一下，领走你的新年好运！","One tap to claim your New Year luck!"],["✦ 一键领好运","✦ Get Lucky"],["自己挑心愿","Choose my wishes"],["摸摸小羊","Pet the sheep"],["摸摸我，有好运！","Pet me for good luck!"],["♡ 摸一摸","♡ Pet me"],["新年快乐 · 好运满满 · 羊羊得意","Happy New Year · Lots of Luck · Baa-rilliant Days"],["好运游乐园","Lucky Playground"],["戳戳好运","Bubble Pop"],["点破软萌泡泡，收集六份祝福。","Pop six cute bubbles to collect blessings."],["戳个泡泡　✦","Pop a bubble ✦"],["没有倒计时，随便戳！每个泡泡都藏着好运。","No timer, just tap! Every bubble hides a blessing."],["戳一个泡泡吧！","Pop a bubble!"],["再玩一轮","Play again"],["六份好运，都到手啦！","All six blessings collected!"],["泡泡收藏家","Bubble Collector"],["戳完一轮好运泡泡","Pop a full round of lucky bubbles"],["小羊好朋友","Sheep's Best Friend"],["摸摸小羊五次","Pet the lucky sheep five times"],["咩～ 好运加一！","Baa! +1 good luck!"],["今天也要开心呀！","Have a happy day!"],["摸摸头，烦恼走！","Pet my head, worries go away!"],["再抱一下！","One more hug!"],["你超棒的！","You're amazing!"],["新春快乐！","Happy Lunar New Year!"]
 );
 malaysianFortunes.forEach(([key,blessing,enKey,enBlessing])=>translationPairs.push([key,enKey],[blessing,enBlessing]));
+packetTiers.forEach(t=>{translationPairs.push([t.name,t.en],...t.entries)});
+translationPairs.push(
+ ["100 种大马搞笑祝福，还有隐藏金红包！","100 funny Malaysian blessings, plus secret gold packets!"],
+ ["选一个喜欢的红包，拆出大马专属好运！","Pick any packet for your Malaysian-style blessing!"],
+ ["祝福收集","Blessings collected"],["✦ 新祝福已收藏！","✦ New blessing collected!"],
+ ["已经收藏过的祝福","Already collected"]
+);
 const dict=new Map(translationPairs);
 let lang="zh";try{lang=localStorage.getItem("lucky-lab-lang")==="en"?"en":"zh"}catch{}
 function tr(s){if(lang!=="en"||typeof s!=="string")return s;const text=s.trim();let v=dict.get(text);if(v===undefined){
