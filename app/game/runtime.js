@@ -125,13 +125,6 @@ function artTag(type,variant=0){return '<canvas class="modal-art" data-art="'+ty
 function randomWishes(){const a=[...Array(goals.length).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,3)}
 const petLines=["咩～ 好运加一！","今天也要开心呀！","摸摸头，烦恼走！","再抱一下！","你超棒的！","新春快乐！"];
 let petFrame=0;
-const petSound=typeof Audio==="function"?new Audio("/sfx/sheep-baa.mp3"):null;
-if(petSound)petSound.preload="auto";
-function playPetSound(){
- if(!petSound)return;
- // Restart a single sound instead of stacking clips on rapid taps.
- try{petSound.currentTime=0;petSound.play().catch(()=>{})}catch{}
-}
 function sheepPose(t){
  const p=Math.max(0,Math.min(1,t)),hop=Math.sin(Math.PI*p),wiggle=Math.sin(p*Math.PI*5),settle=Math.sin(p*Math.PI*2);
  return {lift:22*hop*(.85+.15*Math.cos(p*Math.PI*4)),sway:5*wiggle*hop,tilt:.12*wiggle*hop,wide:1-.065*hop+.08*Math.max(0,-settle)*hop,tall:1+.065*hop-.08*Math.max(0,-settle)*hop,ear:.37*Math.sin(p*Math.PI*7)*hop,scarf:.22*Math.sin(p*Math.PI*5)*hop,wave:.95*hop,smile:p<.95};
@@ -144,7 +137,7 @@ function animatePet(){
  petFrame=requestAnimationFrame(frame)
 }
 $("#petSheep").onclick=()=>{
- state.pets++;unlock();$("#petSpeech").textContent=pick(petLines);localize();playPetSound();animatePet();
+ state.pets++;unlock();$("#petSpeech").textContent=pick(petLines);localize();animatePet();
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const b=$("#petSheep");b.querySelectorAll(".floating-heart").forEach(e=>e.remove());
  for(let i=0;i<5;i++){const h=document.createElement("span");h.className="floating-heart";h.setAttribute("aria-hidden","true");h.textContent=pick(["♡","♥","✦"]);h.style.left=(34+Math.random()*32)+"%";h.style.top=(36+Math.random()*16)+"%";h.style.setProperty("--heart-drift",(-45+i*23)+"px");h.style.animationDelay=(i*.055)+"s";b.append(h);setTimeout(()=>h.remove(),1450)}
@@ -236,7 +229,8 @@ function speakTour(){
  stopTourSpeech(false);
  if(!tourVoice||!speechAvailable()||active!=="tour"){musicMixer.setDucked(false);tourVoiceUI();return}
  musicMixer.setDucked(true);
- const clip=new Audio("/guide/"+(lang==="en"?"en-chat-loud":"zh-chat")+"-"+(tourIndex+1)+".mp3");
+ const guideTrack=lang==="en"?(tourIndex===5?"en-chat-final":"en-chat-loud"):"zh-chat";
+ const clip=new Audio("/guide/"+guideTrack+"-"+(tourIndex+1)+".mp3");
  clip.preload="auto";clip.volume=.92;clip.playbackRate=1;clip.preservesPitch=true;tourAudio=clip;
  const failed=()=>{if(tourAudio!==clip)return;tourVoice=false;stopTourSpeech();tourVoiceUI();const status=$("#tourVoiceStatus");if(status)status.textContent=lang==="en"?"Voice could not play. Tap Listen to try again.":"语音暂时无法播放，请再点一次。"};
  clip.onplaying=()=>{if(tourAudio!==clip)return;tourTalking=true;musicMixer.setDucked(true);tourVoiceUI()};
