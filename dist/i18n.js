@@ -20,6 +20,7 @@ translationPairs.push(
  ["祝福收集","Blessings collected"],["✦ 新祝福已收藏！","✦ New blessing collected!"],
  ["已经收藏过的祝福","Already collected"]
 );
+translationPairs.push(["🐑 新手导览","🐑 How to play"]);
 const dict=new Map(translationPairs);
 let lang="zh";try{lang=localStorage.getItem("lucky-lab-lang")==="en"?"en":"zh"}catch{}
 function tr(s){if(lang!=="en"||typeof s!=="string")return s;const text=s.trim();let v=dict.get(text);if(v===undefined){

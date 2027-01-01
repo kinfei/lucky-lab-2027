@@ -40,3 +40,29 @@ html[lang="en"] .hero h1{font-size:clamp(40px,5.3vw,64px);letter-spacing:-.05em}
 .floating-heart{opacity:0;font-size:clamp(21px,4vw,35px);text-shadow:0 2px 0 #fff0c8;animation:petHeartBurst 1.05s cubic-bezier(.19,.65,.38,1) forwards}
 @keyframes petHeartBurst{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1;transform:translate(calc(var(--heart-drift,0px)*.25),-12px) scale(1.15)}65%{opacity:1}100%{opacity:0;transform:translate(var(--heart-drift,0px),-85px) scale(.65)}}
 @media(prefers-reduced-motion:reduce){.floating-heart{display:none}}
+
+/* The sheep guide uses a real dialogue card, with compact mobile navigation. */
+.hero-link.tour-link{color:#fff0c2;text-decoration:none;border:1px solid #f5d5a2a0;border-radius:99px;padding:6px 10px;background:#fff0c21a;font-size:12px}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:28px;margin:1px 0 13px}
+.tour-narrator{font-weight:900;font-size:.86rem;color:#9e3b42;border:1px solid #edcda9;background:#fff0d6;padding:5px 10px;border-radius:99px}
+.tour-language{padding:5px 9px;font-size:12px}
+.tour-steps{display:flex;gap:5px;margin:0 0 4px}
+.tour-steps i{height:5px;flex:1;background:#eedcc6;border-radius:8px}
+.tour-steps i.filled{background:#bf454b}
+.tour-art{display:grid;place-items:center;height:126px}
+.tour-art .modal-art{width:183px;height:126px}
+.tour-bubble{position:relative;background:#fff6e3;border:1.5px solid #dba984;border-radius:18px;box-shadow:0 3px 0 #efcbaa;padding:13px 15px;margin:12px 0 14px;animation:tourTalk .24s ease both}
+.tour-bubble:before{content:"";position:absolute;width:11px;height:11px;left:28px;top:-7px;transform:rotate(45deg);background:#fff6e3;border-left:1.5px solid #dba984;border-top:1.5px solid #dba984}
+.tour-bubble p{color:#643b38!important;font-weight:650;font-size:16px!important;line-height:1.6;margin:0!important;text-align:left}
+.tour-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:36px;margin:8px 0 14px;text-align:left}
+.tour-tools .pill{font-size:13px}
+.tour-tools .pill[aria-pressed="true"]{background:#ffe2a3;border-color:#c88e3c}
+.tour-voice-note{font-size:12px;color:#92624e;flex:1}
+.tour-navigation{display:grid;grid-template-columns:1fr 1.6fr;gap:9px}
+.tour-navigation button{min-width:0;min-height:44px}
+.tour-navigation button:disabled{opacity:.45;cursor:default}
+.tour-footer{display:flex;justify-content:space-between;align-items:center;margin-top:11px}
+.tour-text{background:transparent;border:0;color:#a43c43;font-weight:750;padding:8px 3px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+@keyframes tourTalk{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.hero-link.tour-link{margin:2px auto 0}.tour-art{height:107px}.tour-art .modal-art{width:156px;height:107px}.tour-bubble{padding:12px}.tour-bubble p{font-size:15px!important}.tour-top{margin-bottom:9px}}
+@media(prefers-reduced-motion:reduce){.tour-bubble{animation:none}}
