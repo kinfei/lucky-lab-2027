@@ -8,6 +8,7 @@
     "build:site": "npm run build && node scripts/export-site.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "2.0.1",
     "next": "16.5.3",
     "react": "19.2.0",
     "react-dom": "19.2.0"
